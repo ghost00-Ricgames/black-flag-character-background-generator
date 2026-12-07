@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24.22.3'
       - name: Check JavaScript syntax
         run: |
           for file in scripts/*.mjs; do node --check "$file"; done
@@ -64,16 +64,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" dist/black-flag-character-background-generator.zip dist/module.json --title "${GITHUB_REF_NAME}" --prerelease --generate-notes
-      - name: Publish approved v0.1.6 beta on GitHub Releases
-        # One-time publish from the audited development commit. The CLI creates
-        # the prerelease tag at that commit after the validation/ZIP steps pass.
-        if: github.event_name == 'push' && github.ref == 'refs/heads/development/v0.1.0' && contains(github.event.head_commit.message, '[publish-beta-v0.1.6-beta.1]')
+      - name: Publish approved Foundry 14.371 compatibility beta
+        # Only the authorized merge commit on main can publish this tag.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-beta-v0.1.7-beta.1]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.1.6-beta.1" \
+          gh release create "v0.1.7-beta.1" \
             dist/black-flag-character-background-generator.zip dist/module.json \
             --target "${GITHUB_SHA}" \
-            --title "Black Flag Character Background Generator v0.1.6-beta.1" \
+            --title "Black Flag Character Background Generator v0.1.7-beta.1" \
             --prerelease \
             --notes-file RELEASE_NOTES.md
