@@ -1,43 +1,37 @@
-# Black Flag Character Background Generator v0.1.6-beta.1
+# Black Flag Character Background Generator v0.1.7-beta.1
 
-**Second public beta — human-readable generated backgrounds.** This release is based on the previously tested v0.1.6 development build.
+**Compatibility and security-hardening beta for Foundry VTT 14.371**, based on the successfully tested v0.1.6 readable-preview release.
 
-> **Google Gemini API access is REQUIRED.** GMs must provide their own Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) and have access to a supported model. Google quotas and possible charges are the user's responsibility. No API key or free AI allowance is bundled with this module.
+> **REQUIRES A USER-SUPPLIED GOOGLE GEMINI API KEY.** Set up a Gemini API project and key at https://aistudio.google.com/apikey. Model access, quotas, and any Google API fees are the user's responsibility. The module does not bundle a Gemini API key or free AI access.
 
-## What's new since v0.1.5-beta.1
+## Changes since v0.1.6-beta.1
 
-- **Readable Preview is now the default:** Gemini's response appears as a formatted character background instead of raw JSON markup.
-- Switch between Readable Preview and **Edit JSON** to review or modify the full structured background.
-- Switching back to Preview validates edits and refreshes the formatted text.
-- **Save and Regenerate use the most recent edits**, preventing a stale draft from being saved.
-- Markdown headings, paragraphs, bullet and numbered lists, and emphasis display cleanly; text supplied by the model is escaped before HTML formatting.
-- The saved actor biography uses the same readable formatting.
-- GM-only secrets are excluded from preview and saved biography; proposed physical details are shown separately and not automatically saved.
+- Reviewed Foundry 14.371 breaking changes affecting document creation, Setting reassignment, player Macros and socket limits. The generator does not call the affected document/macro APIs.
+- Added an early UTF-8 socket-payload limit (60,000 bytes) to player-to-GM requests. Large drafts now report a clear error before transmission; the GM independently validates size, authenticated requester and actor ownership.
+- Added automated socket-size regression tests including multibyte character input.
+- Updated GitHub Actions CI to Node 24.22.3, supported by Foundry 14.371.
+- **Update-channel improvement:** The module's `manifest` URL now points at the maintained `main` branch, while `download` remains pinned to this GitHub release. This lets future versions become discoverable through normal Foundry updates.
 
-Existing Gemini API integration, optional portrait analysis (with default/invalid art skip), follow-up questions, ownership validation and GM-mediated requests remain in place.
+No planned behavior changes to the Gemini API, character generator, preview, optional artwork analysis, or approved biography saves.
 
-## Install in Foundry VTT
+## Install / update
 
-**Foundry manifest URL (Install Module → Manifest URL):**
+**Foundry Install Module → Manifest URL:**
 ```text
-https://github.com/ghost00-Ricgames/black-flag-character-background-generator/releases/download/v0.1.6-beta.1/module.json
+https://raw.githubusercontent.com/ghost00-Ricgames/black-flag-character-background-generator/main/module.json
 ```
 
-**Manual download:** Download `black-flag-character-background-generator.zip` from this release and extract into Foundry's `Data/modules/` directory. The ZIP includes the correct top-level `black-flag-character-background-generator/` folder. Close Foundry before replacing an existing module folder.
+**Manual ZIP:** [Download the full-folder installable ZIP](https://github.com/ghost00-Ricgames/black-flag-character-background-generator/releases/download/v0.1.7-beta.1/black-flag-character-background-generator.zip). Extract the enclosed `black-flag-character-background-generator/` folder into your Foundry `Data/modules/` directory after stopping Foundry. Keep a backup of the existing module folder.
 
-**Gemini setup:** Log into the world as GM, open **Game Settings → Configure Settings → Module Settings → Black Flag Character Background Generator**, then enter your own Gemini API key. Players can request AI generation only while a GM with a configured key is online.
+**Important for existing users:** Old v0.1.6 installations may still use a version-specific manifest and not discover this beta automatically. Reinstall once from the `main` manifest URL above to use the ongoing update channel. Previous releases remain available for rollback.
 
-**Important upgrade note:** v0.1.5-beta.1 used a version-specific manifest URL and might not detect this beta automatically. Install using the new manifest URL above or replace the module files manually. The [previous beta](https://github.com/ghost00-Ricgames/black-flag-character-background-generator/releases/tag/v0.1.5-beta.1) remains available for rollback.
+## Supported environment
 
-## Compatibility and known constraints
+- Foundry VTT **14**, compatibility reviewed against **14.371** security release.
+- Black Flag / Tales of the Valiant system **3.0.075+** (latest release checked: **3.0.079**).
+- The `compatibility.verified` manifest field remains at **14** until an in-world v14.371 smoke test; automated Foundry API mocks are not a live application test.
+- If you self-host Foundry 14.371 using Node.js, Foundry requires Node.js 24.22.3 or 26.13.1; native installs require its updated Electron app. [Official release notes](https://foundryvtt.com/releases/14.371).
 
-- Foundry VTT v14, including v14.370.
-- Black Flag / Tales of the Valiant system 3.0.075+ (developed and tested with 3.0.079).
-- Requires working Gemini API access, a valid key, usable model quota, and an active GM client.
-- Generated details remain subject to player/GM review; saving writes only approved content into the actor's backstory field.
-- Text and optional compressed custom character artwork are transmitted to Google's Gemini API. Default placeholder art is automatically skipped.
-- Automated regression suite runs in a mocked Foundry environment; the v0.1.6 development build has also been successfully tested by the module author in Foundry. Back up your world before installing a beta.
+**Privacy:** Your GM browser submits the questionnaire and optionally compressed custom portrait art to the configured Gemini API. The key remains client-local; do not share it in bug reports.
 
-Report issues with module version, Foundry version, Black Flag system version and redacted error messages. **Never post your Gemini API key.**
-
-Full setup and privacy details: [README](https://github.com/ghost00-Ricgames/black-flag-character-background-generator/blob/v0.1.6-beta.1/README.md).
+For installation, permissions and privacy details see the [README](https://github.com/ghost00-Ricgames/black-flag-character-background-generator/blob/v0.1.7-beta.1/README.md). Report problems with module version, Foundry build, Black Flag version, and redacted console output (never include an API key).

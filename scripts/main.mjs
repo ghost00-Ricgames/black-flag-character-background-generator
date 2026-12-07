@@ -3,6 +3,7 @@ import { actorFacts } from "./character-data.mjs";
 import { hasCustomArtwork, prepareArtwork } from "./artwork.mjs";
 import { MODULE_ID as ID, QUESTION_INSTRUCTION, PACKAGE_INSTRUCTION, validatePackage, biographyHtml } from "./interview.mjs";
 import { createPackagePanel } from "./preview.mjs";
+import { assertRequestSize } from "./request-guard.mjs";
 
 const SETTINGS = {
   apiKey: { name: "Gemini API Key", hint: "Set this on the GM browser only. This key is stored in client settings, not world settings.", type: String, default: "", config: true, scope: "client", restricted: true },
@@ -27,6 +28,7 @@ async function sendRequest(action, actorId, payload = {}) {
   if (!gm) throw new Error("A GM must be online to use Gemini.");
   if (!ACTIONS.has(action)) throw new Error("Unsupported generator action.");
   if (gm.id === game.user.id) return runAI(action, actorId, payload, game.user);
+  assertRequestSize(payload);
   const requestId = randomId();
   // Previous 90s player timeout was shorter than a single 150s package call.
   // Allow one primary retry and an overloaded-model fallback to complete.
@@ -112,7 +114,7 @@ async function onSocket(message, senderId) {
   if (!ACTIONS.has(message.action)) return;
   let result, error;
   try {
-    if (JSON.stringify(message.payload ?? {}).length > 60000) throw new Error("Generator request is too large.");
+    assertRequestSize(message.payload);
     const actor = actorById(message.actorId);
     if (!own(actor, requester) || actor?.type !== "pc") throw new Error("PC ownership required.");
     const used = usage.get(requester.id) ?? 0;

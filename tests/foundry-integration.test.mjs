@@ -246,3 +246,16 @@ test("custom portrait sent as image alongside text, no raw image data in player 
     }
   }
 });
+
+test("Foundry v14.371 oversized authenticated socket requests are rejected before GM writes", async () => {
+  queried.length = 0;
+  const before = pc.updates.length;
+  await request({
+    type: "request", gmId: "gm", requestId: "0123456789abcdef",
+    actorId: "hero", action: "save",
+    payload: {package: {story: "Safe", profile: {}, relationships: [], secrets: [], hooks: []}, excess: "🐉".repeat(16000)}
+  }, "player");
+  assert.equal(pc.updates.length, before, "Large requests must not mutate the actor");
+  assert.equal(queried.at(-1).recipient, "player");
+  assert.match(queried.at(-1).message.error, /too large/i);
+});
